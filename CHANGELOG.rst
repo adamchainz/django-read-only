@@ -5,6 +5,9 @@ Changelog
 Unreleased
 ----------
 
+* Fix ``temp_writes()`` to restore the previous read-only state on exit, instead of always disabling writes.
+  This makes nested use work, and stops it disabling writes that were already enabled.
+
 * Drop Python 3.10 support.
 
 * Switch package build backend from setuptools to `uv_build <https://docs.astral.sh/uv/concepts/build-backend/>`__.
