@@ -197,6 +197,26 @@ class DjangoReadOnlyTests(TestCase):
         with pytest.raises(django_read_only.DjangoReadOnlyError):
             Site.objects.create(domain="example.co", name="Example co")
 
+    def test_temp_writes_restores_enabled(self):
+        django_read_only.enable_writes()
+
+        with django_read_only.temp_writes():
+            Site.objects.create(domain="example.org", name="Example org")
+
+        Site.objects.create(domain="example.co", name="Example co")
+
+    def test_temp_writes_nested(self):
+        django_read_only.disable_writes()
+
+        with django_read_only.temp_writes():
+            with django_read_only.temp_writes():
+                Site.objects.create(domain="example.org", name="Example org")
+
+            Site.objects.create(domain="example.co", name="Example co")
+
+        with pytest.raises(django_read_only.DjangoReadOnlyError):
+            Site.objects.create(domain="example.net", name="Example net")
+
     def test_alongside_other_instrumentation(self):
         connection.close()
 
