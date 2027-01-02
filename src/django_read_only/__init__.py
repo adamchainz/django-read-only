@@ -116,11 +116,13 @@ def disable_writes() -> None:
 
 @contextmanager
 def temp_writes() -> Generator[None]:
+    global read_only
+    previous = read_only
     enable_writes()
     try:
         yield
     finally:
-        disable_writes()
+        read_only = previous
 
 
 def load_ipython_extension(ipython: Any) -> None:
